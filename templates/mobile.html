@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="memory" content="low">
+    <title>AutoMarks Mobile</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .upload-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .step {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 15px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+        }
+        
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .step-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+        
+        .file-input-label {
+            display: block;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            transition: background-color 0.3s ease;
+        }
+        
+        .file-input-label:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-bottom: 15px;
+        }
+        
+        .btn-secondary {
+            width: 100%;
+            padding: 15px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .queue-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .queue-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 15px;
+        }
+        
+        .queue-item {
+            padding: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .queue-item.student-id {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .queue-item.status {
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            background: #f8f9fa;
+        }
+        
+        .queue-item.status.processed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .queue-item.status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .queue-item.status.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .excel-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .excel-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .excel-info {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📱 AutoMarks</h1>
+            <p>Mobile Unit Test Marks Management</p>
+        </header>
+
+        <div class="upload-section">
+            <!-- Step 1: Enter Roll Number -->
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-title">Enter Roll Number</div>
+                <div class="form-group">
+                    <input type="text" id="rollNumber" placeholder="Enter Student Roll Number" autocomplete="off">
+                </div>
+            </div>
+
+            <!-- Step 2: Take Photo -->
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-title">Take Photo</div>
+                <div class="form-group">
+                    <div class="file-input-wrapper">
+                        <input type="file" id="photoInput" accept="image/*" capture="environment">
+                        <label for="photoInput" class="file-input-label" id="fileLabel">
+                            📷 Choose Photo or Take Picture
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: Send to Laptop -->
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-title">Send to Laptop</div>
+                <button class="btn-primary" id="sendBtn" onclick="sendToLaptop()">
+                    📤 Send to Laptop
+                </button>
+            </div>
+
+            <!-- Step 4: Reset -->
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-title">Reset</div>
+                <button class="btn-secondary" id="resetBtn" onclick="resetForm()">
+                    🔄 Reset
+                </button>
+            </div>
+
+            <!-- Status Display -->
+            <div id="statusDiv" class="status hidden"></div>
+
+            <!-- Loading -->
+            <div id="loadingDiv" class="loading hidden">
+                <div class="spinner"></div>
+                <p>Processing...</p>
+            </div>
+        </div>
+
+        <!-- Excel File Selection -->
+        <div class="excel-section">
+            <div class="queue-title">📊 Excel File Settings</div>
+            <div class="excel-info">Current Excel file where marks will be saved:</div>
+            <select class="excel-select" id="excelFile">
+                <option value="unit_test_marks.xlsx">unit_test_marks.xlsx (Default)</option>
+            </select>
+        </div>
+
+        <!-- Processing Queue -->
+        <div class="queue-section">
+            <div class="queue-title">📋 Processing Queue</div>
+            <div id="queueList"></div>
+        </div>
+    </div>
+
+    <script>
+        let processingQueue = [];
+        let currentPhoto = null;
+        let currentRollNumber = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadQueue();
+            updateFileList();
+        });
+
+        // File input change
+        document.getElementById('photoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Check file size and optimize for mobile
+                if (file.size > 10 * 1024 * 1024) { // 10MB limit
+                    showStatus('Image too large. Please take a smaller photo.', 'error');
+                    e.target.value = '';
+                    return;
+                }
+                
+                // Optimize image for mobile to reduce memory usage
+                optimizeImage(file, function(optimizedFile) {
+                    currentPhoto = optimizedFile;
+                    document.getElementById('fileLabel').textContent = `📷 ${file.name}`;
+                    document.getElementById('fileLabel').style.background = '#5a67d8';
+                    
+                    // Clear memory
+                    if (window.gc) window.gc();
+                });
+            }
+        });
+
+        // Optimize image for mobile memory constraints
+        function optimizeImage(file, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Calculate optimal size (max 1200px width/height)
+                    let width = img.width;
+                    let height = img.height;
+                    const maxSize = 1200;
+                    
+                    if (width > maxSize || height > maxSize) {
+                        if (width > height) {
+                            height = (height * maxSize) / width;
+                            width = maxSize;
+                        } else {
+                            width = (width * maxSize) / height;
+                            height = maxSize;
+                        }
+                    }
+                    
+                    // Create canvas and resize
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    // Convert to blob with reduced quality
+                    canvas.toBlob(function(blob) {
+                        const optimizedFile = new File([blob], file.name, { type: 'image/jpeg' });
+                        callback(optimizedFile);
+                    }, 'image/jpeg', 0.8);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Send to laptop
+        async function sendToLaptop() {
+            const rollNumber = document.getElementById('rollNumber').value.trim();
+            const excelFile = document.getElementById('excelFile').value;
+
+            if (!rollNumber) {
+                showStatus('Please enter roll number', 'error');
+                return;
+            }
+
+            if (!currentPhoto) {
+                showStatus('Please take or select a photo', 'error');
+                return;
+            }
+
+            // Add to queue
+            const queueItem = {
+                id: Date.now(),
+                rollNumber: rollNumber,
+                photo: currentPhoto,
+                excelFile: excelFile,
+                status: 'pending',
+                timestamp: new Date().toLocaleTimeString()
+            };
+
+            processingQueue.push(queueItem);
+            updateQueueDisplay();
+            
+            showStatus('Photo sent to laptop for processing', 'info');
+            
+            // Send to server
+            await sendToServer(queueItem);
+            
+            // Reset form
+            setTimeout(resetForm, 2000);
+        }
+
+        // Send to server
+        async function sendToServer(queueItem) {
+            try {
+                const formData = new FormData();
+                formData.append('student_id', queueItem.rollNumber);
+                formData.append('image', queueItem.photo);
+                formData.append('excel_file', queueItem.excelFile);
+
+                const response = await fetch('/mobile_upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                // Update queue item status
+                const itemIndex = processingQueue.findIndex(item => item.id === queueItem.id);
+                if (itemIndex !== -1) {
+                    processingQueue[itemIndex].status = result.success ? 'processed' : 'error';
+                    processingQueue[itemIndex].result = result;
+                    updateQueueDisplay();
+                }
+
+                if (result.success) {
+                    showStatus(`✅ ${queueItem.rollNumber} processed successfully!`, 'success');
+                } else {
+                    showStatus(`❌ Error: ${result.error}`, 'error');
+                }
+
+            } catch (error) {
+                console.error('Send error:', error);
+                const itemIndex = processingQueue.findIndex(item => item.id === queueItem.id);
+                if (itemIndex !== -1) {
+                    processingQueue[itemIndex].status = 'error';
+                    processingQueue[itemIndex].result = { error: error.message };
+                    updateQueueDisplay();
+                }
+                showStatus('Network error. Please try again.', 'error');
+            }
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('rollNumber').value = '';
+            document.getElementById('photoInput').value = '';
+            document.getElementById('fileLabel').textContent = '📷 Choose Photo or Take Picture';
+            document.getElementById('fileLabel').style.background = '#667eea';
+            
+            // Clear memory properly
+            currentPhoto = null;
+            currentRollNumber = null;
+            
+            // Force garbage collection if available
+            if (window.gc) window.gc();
+            
+            // Clear any cached images
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                if (!img.src.includes('data:image')) {
+                    img.src = '';
+                }
+            });
+            
+            hideStatus();
+        }
+
+        // Status display
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('statusDiv');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+            statusDiv.classList.remove('hidden');
+            
+            setTimeout(hideStatus, 5000);
+        }
+
+        function hideStatus() {
+            document.getElementById('statusDiv').classList.add('hidden');
+        }
+
+        // Loading display
+        function showLoading() {
+            document.getElementById('loadingDiv').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingDiv').classList.add('hidden');
+        }
+
+        // Queue display
+        function updateQueueDisplay() {
+            const queueList = document.getElementById('queueList');
+            queueList.innerHTML = '';
+
+            if (processingQueue.length === 0) {
+                queueList.innerHTML = '<p style="text-align: center; color: #6c757d;">No items in queue</p>';
+                return;
+            }
+
+            processingQueue.slice(-5).reverse().forEach(item => {
+                const queueItem = document.createElement('div');
+                queueItem.className = 'queue-item';
+                
+                const rollInfo = document.createElement('div');
+                rollInfo.className = 'queue-item student-id';
+                rollInfo.textContent = item.rollNumber;
+                
+                const statusInfo = document.createElement('div');
+                statusInfo.className = `queue-item status ${item.status}`;
+                statusInfo.textContent = item.status.toUpperCase();
+                
+                const timeInfo = document.createElement('div');
+                timeInfo.style.fontSize = '0.8rem';
+                timeInfo.style.color = '#6c757d';
+                timeInfo.textContent = item.timestamp;
+                
+                queueItem.appendChild(rollInfo);
+                queueItem.appendChild(statusInfo);
+                queueItem.appendChild(timeInfo);
+                queueList.appendChild(queueItem);
+            });
+        }
+
+        // Save/load queue
+        function saveQueue() {
+            localStorage.setItem('automarks_queue', JSON.stringify(processingQueue));
+        }
+
+        function loadQueue() {
+            const saved = localStorage.getItem('automarks_queue');
+            if (saved) {
+                processingQueue = JSON.parse(saved);
+            }
+        }
+
+        // Update file list
+        function updateFileList() {
+            // This could be enhanced to list available Excel files
+            const excelSelect = document.getElementById('excelFile');
+            // Add more Excel file options as needed
+        }
+
+        // Auto-save queue
+        setInterval(saveQueue, 5000);
+    </script>
+</body>
+</html>

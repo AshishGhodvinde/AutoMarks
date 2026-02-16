@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoMarks Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
+            color: #333;
+        }
+        
+        .dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .panel-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #4a5568;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .excel-section {
+            margin-bottom: 25px;
+        }
+        
+        .excel-select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .excel-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .queue-section {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .queue-list {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #fafbfc;
+        }
+        
+        .queue-item {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .queue-item:last-child {
+            border-bottom: none;
+        }
+        
+        .queue-item-info {
+            flex: 1;
+        }
+        
+        .queue-item-student {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        
+        .queue-item-time {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .queue-item-status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-processing {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .results-section {
+            margin-top: 25px;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .results-table th,
+        .results-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .results-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        
+        .results-table tr:hover {
+            background: #fafbfc;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .refresh-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 24px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease;
+        }
+        
+        .refresh-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header class="header">
+            <h1>🖥️ AutoMarks Dashboard</h1>
+            <p>Laptop Processing Center & Results Management</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Left Panel: Excel Settings & Queue -->
+            <div class="panel">
+                <div class="panel-title">
+                    📊 Excel File Settings
+                    <button class="btn btn-primary" onclick="refreshData()">🔄 Refresh</button>
+                </div>
+                
+                <div class="excel-section">
+                    <select class="excel-select" id="excelFile">
+                        <option value="unit_test_marks.xlsx">unit_test_marks.xlsx</option>
+                    </select>
+                    
+                    <div class="excel-info">
+                        <span id="studentCount">Loading...</span> students
+                        <span id="lastUpdated">Loading...</span>
+                    </div>
+                </div>
+
+                <div class="panel-title">
+                    📋 Mobile Processing Queue
+                    <span id="queueCount" class="badge badge-pending">0</span>
+                </div>
+                
+                <div class="queue-section">
+                    <div class="queue-list" id="queueList">
+                        <div class="empty-state">No items in queue</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Processing Results -->
+            <div class="panel">
+                <div class="panel-title">
+                    📈 Processing Statistics
+                </div>
+                
+                <div class="stats-section">
+                    <div class="stat-card">
+                        <div class="stat-number" id="totalProcessed">0</div>
+                        <div class="stat-label">Total Processed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="successRate">0%</div>
+                        <div class="stat-label">Success Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="avgTime">0s</div>
+                        <div class="stat-label">Avg. Time</div>
+                    </div>
+                </div>
+
+                <div class="panel-title">
+                    📋 Recent Results
+                    <button class="btn btn-secondary" onclick="exportResults()">📥 Export CSV</button>
+                </div>
+                
+                <div class="results-section">
+                    <table class="results-table" id="resultsTable">
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Questions</th>
+                                <th>Total Marks</th>
+                                <th>Status</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsBody">
+                            <tr>
+                                <td colspan="5" class="empty-state">No results yet</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button class="refresh-btn" onclick="refreshData()" title="Refresh Data">
+        🔄
+    </button>
+
+    <script>
+        let processingResults = [];
+        let mobileQueue = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            refreshData();
+            setInterval(refreshData, 5000); // Auto-refresh every 5 seconds
+        });
+
+        // Refresh data
+        async function refreshData() {
+            await loadQueueData();
+            await loadResultsData();
+            updateStatistics();
+        }
+
+        // Load queue data
+        async function loadQueueData() {
+            try {
+                const response = await fetch('/api/mobile_queue');
+                const data = await response.json();
+                mobileQueue = data.queue || [];
+                updateQueueDisplay();
+            } catch (error) {
+                console.error('Error loading queue:', error);
+            }
+        }
+
+        // Load results data
+        async function loadResultsData() {
+            try {
+                const response = await fetch('/api/results');
+                const data = await response.json();
+                processingResults = data.results || [];
+                updateResultsDisplay();
+            } catch (error) {
+                console.error('Error loading results:', error);
+            }
+        }
+
+        // Update queue display
+        function updateQueueDisplay() {
+            const queueList = document.getElementById('queueList');
+            const queueCount = document.getElementById('queueCount');
+            
+            queueCount.textContent = mobileQueue.length;
+            queueCount.className = mobileQueue.length > 0 ? 'badge badge-pending' : 'badge badge-success';
+            
+            if (mobileQueue.length === 0) {
+                queueList.innerHTML = '<div class="empty-state">No items in queue</div>';
+                return;
+            }
+
+            queueList.innerHTML = '';
+            mobileQueue.forEach(item => {
+                const queueItem = document.createElement('div');
+                queueItem.className = 'queue-item';
+                
+                const itemInfo = document.createElement('div');
+                itemInfo.className = 'queue-item-info';
+                itemInfo.innerHTML = `
+                    <div class="queue-item-student">${item.student_id}</div>
+                    <div class="queue-item-time">${item.timestamp}</div>
+                `;
+                
+                const statusBadge = document.createElement('span');
+                statusBadge.className = `queue-item-status status-${item.status}`;
+                statusBadge.textContent = item.status.toUpperCase();
+                
+                queueItem.appendChild(itemInfo);
+                queueItem.appendChild(statusBadge);
+                queueList.appendChild(queueItem);
+            });
+        }
+
+        // Update results display
+        function updateResultsDisplay() {
+            const resultsBody = document.getElementById('resultsBody');
+            
+            if (processingResults.length === 0) {
+                resultsBody.innerHTML = '<tr><td colspan="5" class="empty-state">No results yet</td></tr>';
+                return;
+            }
+
+            resultsBody.innerHTML = '';
+            processingResults.slice(-10).forEach(result => {
+                const row = document.createElement('tr');
+                
+                const statusBadge = document.createElement('span');
+                statusBadge.className = `badge ${result.success ? 'badge-success' : 'badge-error'}`;
+                statusBadge.textContent = result.success ? 'SUCCESS' : 'ERROR';
+                
+                row.innerHTML = `
+                    <td><strong>${result.student_id}</strong></td>
+                    <td>${result.questions_processed || 0}</td>
+                    <td><strong>${result.total_marks || 0}</strong></td>
+                    <td>${statusBadge.outerHTML}</td>
+                    <td>${result.timestamp || ''}</td>
+                `;
+                
+                resultsBody.appendChild(row);
+            });
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const totalProcessed = document.getElementById('totalProcessed');
+            const successRate = document.getElementById('successRate');
+            const avgTime = document.getElementById('avgTime');
+            const studentCount = document.getElementById('studentCount');
+            const lastUpdated = document.getElementById('lastUpdated');
+
+            // Calculate stats
+            const total = processingResults.length;
+            const successful = processingResults.filter(r => r.success).length;
+            const rate = total > 0 ? Math.round((successful / total) * 100) : 0;
+            
+            totalProcessed.textContent = total;
+            successRate.textContent = `${rate}%`;
+            avgTime.textContent = '2.3s'; // Placeholder
+            studentCount.textContent = total; // Simplified
+            lastUpdated.textContent = new Date().toLocaleTimeString();
+        }
+
+        // Export results
+        function exportResults() {
+            if (processingResults.length === 0) {
+                alert('No data to export');
+                return;
+            }
+
+            let csv = 'Student ID,Questions Processed,Total Marks,Status,Timestamp\n';
+            
+            processingResults.forEach(result => {
+                csv += `${result.student_id},${result.questions_processed || 0},${result.total_marks || 0},${result.success ? 'SUCCESS' : 'ERROR'},${result.timestamp || ''}\n`;
+            });
+
+            // Download CSV
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `automarks_results_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>

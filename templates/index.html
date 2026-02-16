@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoMarks - Unit Test Marks Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AutoMarks</h1>
+            <p>Unit Test Marks Management System</p>
+        </header>
+
+        <main>
+            <div class="upload-section">
+                <h2>Upload Marksheet</h2>
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="studentId">Student ID / Roll Number:</label>
+                        <input type="text" id="studentId" name="student_id" required placeholder="Enter Student ID">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="imageFile">Marksheet Image:</label>
+                        <input type="file" id="imageFile" name="image" accept="image/*" capture="environment" required>
+                        <small>Take a photo or upload marksheet image</small>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Process Marksheet</button>
+                </form>
+                
+                <div id="loading" class="loading hidden">
+                    <div class="spinner"></div>
+                    <p>Processing image... Please wait</p>
+                </div>
+                
+                <div id="result" class="result hidden">
+                    <h3>Processing Result</h3>
+                    <div id="resultMessage"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('student_id', document.getElementById('studentId').value);
+            formData.append('image', document.getElementById('imageFile').files[0]);
+            
+            // Show loading
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('result').classList.add('hidden');
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                // Hide loading
+                document.getElementById('loading').classList.add('hidden');
+                
+                // Show result
+                const resultDiv = document.getElementById('result');
+                const resultMessage = document.getElementById('resultMessage');
+                
+                if (result.success) {
+                    resultMessage.innerHTML = `
+                        <div class="success">
+                            <strong>✅ Success!</strong><br>
+                            Student ID: ${result.student_id}<br>
+                            Questions processed: ${result.questions_processed}<br>
+                            Total marks: ${result.total_marks}<br>
+                            Data appended to Excel file.
+                        </div>
+                    `;
+                } else {
+                    resultMessage.innerHTML = `
+                        <div class="error">
+                            <strong>❌ Error:</strong> ${result.error}
+                        </div>
+                    `;
+                }
+                
+                resultDiv.classList.remove('hidden');
+                
+                // Reset form
+                document.getElementById('uploadForm').reset();
+                
+            } catch (error) {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('result').classList.remove('hidden');
+                document.getElementById('resultMessage').innerHTML = `
+                    <div class="error">
+                        <strong>❌ Network Error:</strong> ${error.message}
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
